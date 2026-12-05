@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>理科実験スタイル診断（LAB STYLE CHECK）</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans JP & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 0.85px, transparent 0.85px);
+      background-size: 20px 20px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card-in {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ========================================================= -->
+  <!-- 共通ヘッダー（黒猫アイコン5回連続タップで先生用ツール起動）  -->
+  <!-- ========================================================= -->
+  <header id="app-header" class="w-full max-w-md mx-auto px-4 pt-3 pb-1 flex items-center justify-between transition-all duration-300">
+    <button id="header-logo-btn" type="button" class="flex items-center gap-2.5 text-left focus:outline-none group" title="LAB STYLE CHECK">
+      <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/80 flex items-center justify-center shadow-xs group-active:scale-95 transition-transform overflow-hidden">
+        <!-- 白衣を着た黒猫博士 SVGアイコン -->
+        <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 耳 -->
+          <path d="M18 24L14 10L27 17Z" fill="#1E293B"/>
+          <path d="M46 24L50 10L37 17Z" fill="#1E293B"/>
+          <path d="M18.5 21.5L16.5 13.5L24.5 17.5Z" fill="#F472B6"/>
+          <path d="M45.5 21.5L47.5 13.5L39.5 17.5Z" fill="#F472B6"/>
+          <!-- 白衣（体） -->
+          <path d="M14 58C14 46 21 41 32 41C43 41 50 46 50 58H14Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <!-- ネクタイ・シャツ -->
+          <path d="M28 41L32 51L36 41H28Z" fill="#E0E7FF"/>
+          <path d="M31 43H33L34 52L32 54L30 52L31 43Z" fill="#4F46E5"/>
+          <!-- 白衣の襟 -->
+          <path d="M24 41L30 50L26 52L21 43Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+          <path d="M40 41L34 50L38 52L43 43Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+          <!-- 顔（黒猫） -->
+          <ellipse cx="32" cy="28" rx="16" ry="13.5" fill="#1E293B"/>
+          <!-- 丸メガネ -->
+          <circle cx="25.5" cy="28" r="5.2" fill="#FEF08A" fill-opacity="0.2" stroke="#F8FAFC" stroke-width="1.8"/>
+          <circle cx="38.5" cy="28" r="5.2" fill="#FEF08A" fill-opacity="0.2" stroke="#F8FAFC" stroke-width="1.8"/>
+          <line x1="30.7" y1="28" x2="33.3" y2="28" stroke="#F8FAFC" stroke-width="1.8"/>
+          <!-- 目 -->
+          <circle cx="25.5" cy="28" r="2.3" fill="#FACC15"/>
+          <circle cx="38.5" cy="28" r="2.3" fill="#FACC15"/>
+          <circle cx="26.2" cy="27.3" r="0.8" fill="#1E293B"/>
+          <circle cx="39.2" cy="27.3" r="0.8" fill="#1E293B"/>
+          <!-- 鼻と口 -->
+          <path d="M30.8 32.5H33.2L32 34L30.8 32.5Z" fill="#F472B6"/>
+          <path d="M29.5 35C30.5 36.2 31.5 35.5 32 34.5C32.5 35.5 33.5 36.2 34.5 35" stroke="#F8FAFC" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- ヒゲ -->
+          <line x1="12" y1="29" x2="18" y2="30" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="12" y1="33" x2="18" y2="32.5" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="52" y1="29" x2="46" y2="30" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="52" y1="33" x2="46" y2="32.5" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <span class="block text-[10px] font-bold tracking-widest text-indigo-600 uppercase leading-none">LAB STYLE CHECK</span>
+        <span class="block text-sm font-black text-slate-800 tracking-tight leading-tight mt-0.5">理科実験スタイル診断</span>
+      </div>
+    </button>
+
+    <!-- クイズ進行中インジケーター -->
+    <div id="header-step-badge" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-xs text-xs font-bold text-slate-600">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span>Q<span id="header-step-num">1</span> / 10</span>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- メインコンテンツ領域（タブレット横画面でも1枚に収まる設計）  -->
+  <!-- ========================================================= -->
+  <main id="app-main" class="w-full max-w-md mx-auto px-4 py-2 flex-grow flex flex-col justify-center transition-all duration-300">
+
+    <!-- ------------------------------------------------------- -->
+    <!-- 1. タイトル画面                                         -->
+    <!-- ------------------------------------------------------- -->
+    <section id="screen-start" class="animate-card-in bg-white rounded-3xl shadow-lg shadow-slate-200/80 border border-slate-200/80 p-5 sm:p-6 space-y-4">
+      <div class="text-center space-y-2">
+        <!-- 白衣を着た黒猫博士 メインイラスト -->
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-indigo-50 to-blue-100 border border-indigo-200/70 flex items-center justify-center shadow-inner">
+          <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- 耳 -->
+            <path d="M18 24L14 10L27 17Z" fill="#1E293B"/>
+            <path d="M46 24L50 10L37 17Z" fill="#1E293B"/>
+            <path d="M18.5 21.5L16.5 13.5L24.5 17.5Z" fill="#F472B6"/>
+            <path d="M45.5 21.5L47.5 13.5L39.5 17.5Z" fill="#F472B6"/>
+            <!-- 白衣（体） -->
+            <path d="M14 58C14 46 21 41 32 41C43 41 50 46 50 58H14Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+            <!-- ネクタイ・シャツ -->
+            <path d="M28 41L32 51L36 41H28Z" fill="#E0E7FF"/>
+            <path d="M31 43H33L34 52L32 54L30 52L31 43Z" fill="#4F46E5"/>
+            <!-- 白衣の襟 -->
+            <path d="M24 41L30 50L26 52L21 43Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+            <path d="M40 41L34 50L38 52L43 43Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+            <!-- フラスコ（右手側） -->
+            <path d="M48 44H52V47L55 53C55.5 54 54.8 55 53.7 55H46.3C45.2 55 44.5 54 45 53L48 47V44Z" fill="#A7F3D0" stroke="#059669" stroke-width="1.5"/>
+            <line x1="47" y1="44" x2="53" y2="44" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- 顔（黒猫） -->
+            <ellipse cx="32" cy="28" rx="16" ry="13.5" fill="#1E293B"/>
+            <!-- 丸メガネ -->
+            <circle cx="25.5" cy="28" r="5.2" fill="#FEF08A" fill-opacity="0.2" stroke="#F8FAFC" stroke-width="1.8"/>
+            <circle cx="38.5" cy="28" r="5.2" fill="#FEF08A" fill-opacity="0.2" stroke="#F8FAFC" stroke-width="1.8"/>
+            <line x1="30.7" y1="28" x2="33.3" y2="28" stroke="#F8FAFC" stroke-width="1.8"/>
+            <!-- 目 -->
+            <circle cx="25.5" cy="28" r="2.3" fill="#FACC15"/>
+            <circle cx="38.5" cy="28" r="2.3" fill="#FACC15"/>
+            <circle cx="26.2" cy="27.3" r="0.8" fill="#1E293B"/>
+            <circle cx="39.2" cy="27.3" r="0.8" fill="#1E293B"/>
+            <!-- 鼻と口 -->
+            <path d="M30.8 32.5H33.2L32 34L30.8 32.5Z" fill="#F472B6"/>
+            <path d="M29.5 35C30.5 36.2 31.5 35.5 32 34.5C32.5 35.5 33.5 36.2 34.5 35" stroke="#F8FAFC" stroke-width="1.4" stroke-linecap="round"/>
+            <!-- ヒゲ -->
+            <line x1="12" y1="29" x2="18" y2="30" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+            <line x1="12" y1="33" x2="18" y2="32.5" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+            <line x1="52" y1="29" x2="46" y2="30" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+            <line x1="52" y1="33" x2="46" y2="32.5" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">
+          <span>全10問・約1分で診断完了！</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+          キミはどの科学者タイプ？<br>
+          <span class="text-indigo-600">理科実験スタイル診断</span>
+        </h1>
+        <p class="text-xs text-slate-500 leading-relaxed font-medium">
+          10個の質問に直感で答えて、実験での得意な役割や相性のいいパートナーを見つけよう！
+        </p>
+      </div>
+
+      <!-- クラス・出席番号・氏名入力フォーム（任意・結果カード表示用） -->
+      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-700">提出カード用の名前入力</span>
+          <span class="text-[10px] font-bold text-slate-400">※あとから修正も可能</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label for="input-class-num" class="block text-[11px] font-bold text-slate-600 mb-1">クラス・出席番号</label>
+            <input id="input-class-num" type="text" placeholder="例: 2年1組 15番" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label for="input-student-name" class="block text-[11px] font-bold text-slate-600 mb-1">氏名</label>
+            <input id="input-student-name" type="text" placeholder="例: 理科 太郎" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-start-quiz" type="button" class="w-full py-3.5 px-5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-black text-sm sm:text-base rounded-2xl shadow-md shadow-indigo-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+        <span>診断をスタートする</span>
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- ------------------------------------------------------- -->
+    <!-- 2. 質問回答画面（4件法・横並びボタン）                  -->
+    <!-- ------------------------------------------------------- -->
+    <section id="screen-quiz" class="hidden space-y-3">
+      <!-- 進捗バー -->
+      <div class="bg-white rounded-2xl px-4 py-2.5 shadow-xs border border-slate-200/80">
+        <div class="flex items-center justify-between text-xs font-extrabold text-slate-600 mb-1.5">
+          <span>進行状況：<span id="quiz-progress-num" class="text-indigo-600">1</span> / 10問</span>
+          <span class="font-mono-code text-[11px] text-slate-400"><span id="quiz-progress-pct">10</span>%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- 質問カード本体 -->
+      <div id="quiz-card-body" class="bg-white rounded-3xl shadow-lg shadow-slate-200/80 border border-slate-200/80 p-5 sm:p-6 space-y-5">
+        <div class="space-y-2">
+          <span id="quiz-category-tag" class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-600 font-mono-code text-[11px] font-bold tracking-wider">
+            QUESTION 1
+          </span>
+          <h2 id="quiz-question-text" class="text-base sm:text-lg font-black text-slate-900 leading-relaxed min-h-[3.5rem] flex items-center">
+            実験の手順や段取りを先に確認しておきたい
+          </h2>
+        </div>
+
+        <!-- 4件法・横並び4列グリッド選択肢 -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-[10px] font-bold text-slate-400 px-1">
+            <span>← あてはまる</span>
+            <span>あてはまらない →</span>
+          </div>
+          <div id="quiz-options-container" class="grid grid-cols-4 gap-2">
+            <!-- JSで4つの横並び選択肢ボタンを生成 -->
+          </div>
+        </div>
+
+        <!-- 戻るボタン -->
+        <div class="pt-1 flex items-center justify-between border-t border-slate-100">
+          <button id="btn-prev-question" type="button" disabled class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>前の質問に戻る</span>
+          </button>
+          <span class="text-[11px] font-medium text-slate-400">タップすると次に進みます</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------- -->
+    <!-- 3. 診断結果画面（タブレット横長スクショ最適化・2カラム） -->
+    <!-- ------------------------------------------------------- -->
+    <section id="screen-result" class="hidden animate-card-in space-y-2.5">
+      <!-- スクリーンショット対象カード（md以上で横長ワイドレイアウト） -->
+      <div id="screenshot-card" class="bg-white rounded-3xl shadow-lg shadow-slate-200/80 border border-slate-200/80 overflow-hidden md:grid md:grid-cols-12">
+        
+        <!-- 左ペイン（タブレット横画面で5/12幅）：タイプ名・アイコン・キャッチコピー・生徒氏名 -->
+        <div id="res-banner" class="bg-gradient-to-br from-indigo-600 to-blue-700 px-5 py-4 md:p-6 text-white relative overflow-hidden md:col-span-5 md:flex md:flex-col md:justify-between">
+          <!-- 背景装飾サークル -->
+          <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
+          <div class="absolute right-8 -bottom-8 w-20 h-20 rounded-full bg-white/10 pointer-events-none"></div>
+          <div class="hidden md:block absolute -left-8 bottom-12 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></div>
+
+          <!-- 生徒情報バー（クラス・番号・氏名） -->
+          <div class="flex items-center justify-between gap-2 mb-3 md:mb-4 relative z-10">
+            <div id="res-student-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 backdrop-blur-xs text-[11px] sm:text-xs font-bold text-white">
+              <svg class="w-3.5 h-3.5 text-white/85 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              <span id="res-student-display" class="truncate max-w-[160px] md:max-w-[180px]">未入力</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-full shrink-0">
+              <!-- 白衣の黒猫ミニバッジ -->
+              <svg class="w-3.5 h-3.5" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 24L14 10L27 17Z" fill="#1E293B"/>
+                <path d="M46 24L50 10L37 17Z" fill="#1E293B"/>
+                <path d="M14 58C14 46 21 41 32 41C43 41 50 46 50 58H14Z" fill="#FFFFFF"/>
+                <ellipse cx="32" cy="28" rx="16" ry="13.5" fill="#1E293B"/>
+                <circle cx="25.5" cy="28" r="2.5" fill="#FACC15"/>
+                <circle cx="38.5" cy="28" r="2.5" fill="#FACC15"/>
+              </svg>
+              <span class="text-[10px] font-extrabold tracking-wider uppercase text-white/95">LAB STYLE</span>
+            </div>
+          </div>
+
+          <!-- 科学者タイプ名＆アイコン（タブレットでは中央主役配置） -->
+          <div class="flex md:flex-col items-center md:items-start gap-3.5 md:gap-3 relative z-10 my-auto">
+            <div id="res-icon-wrapper" class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white shadow-md flex items-center justify-center shrink-0">
+              <!-- JSで科学者アイコン挿入 -->
+            </div>
+            <div class="min-w-0">
+              <p id="res-catchcopy" class="text-[11px] md:text-xs font-bold text-white/90 leading-tight mb-0.5 md:mb-1">
+                見通しを立てて実験を導くリーダー
+              </p>
+              <h2 id="res-type-name" class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight leading-tight">
+                ニュートン型
+              </h2>
+              <span id="res-role-badge" class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-white/20 text-[10px] md:text-[11px] font-extrabold tracking-wide">
+                計画・司令塔タイプ
+              </span>
+            </div>
+          </div>
+
+          <!-- タブレット横画面時のみ左下に表示する補足ラベル -->
+          <div class="hidden md:flex items-center justify-between pt-4 mt-4 border-t border-white/15 text-[11px] text-white/80 font-medium relative z-10">
+            <span>理科実験スタイル診断</span>
+            <span>スクショ提出用カード</span>
+          </div>
+        </div>
+
+        <!-- 右ペイン（タブレット横画面で7/12幅）：解説・得意な役割・相性・4指標バランス・秘密コード -->
+        <div class="p-4 sm:p-5 md:p-6 space-y-3 md:col-span-7 md:flex md:flex-col md:justify-between">
+          <!-- タイプ解説 -->
+          <p id="res-description" class="text-xs sm:text-[13px] md:text-sm text-slate-700 leading-relaxed font-medium">
+            実験の目的や手順を素早く整理し、「次に何をすべきか」を見通すのが得意なタイプです。
+          </p>
+
+          <!-- 得意な役割＆班での活かし方（横並び2カラム） -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bg-slate-50 rounded-2xl p-2.5 sm:p-3 border border-slate-100">
+              <div class="text-[11px] font-black text-slate-800 mb-1 flex items-center gap-1">
+                <span id="res-dot-1" class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                <span>得意な役割</span>
+              </div>
+              <ul id="res-strengths-list" class="space-y-0.5 text-[11px] text-slate-600 font-medium">
+                <!-- JSで挿入 -->
+              </ul>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-2.5 sm:p-3 border border-slate-100 flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] font-black text-slate-800 mb-1 flex items-center gap-1">
+                  <span id="res-dot-2" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span>班での活かし方</span>
+                </div>
+                <p id="res-advice" class="text-[11px] text-slate-600 leading-snug font-medium">
+                  準備や進行を引っ張りつつ、仲間のちょっとした気づきや疑問にも耳を傾けると最強の班になるよ！
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 実験で相性のいいタイプ（ベストパートナー） -->
+          <div id="res-partner-box" class="bg-indigo-50/70 rounded-2xl p-2.5 sm:p-3 border border-indigo-100/90 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-white border border-indigo-100 shadow-2xs flex items-center justify-center text-base shrink-0">
+              🤝
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-extrabold text-indigo-600 tracking-tight">実験ベストパートナー：</span>
+                <span id="res-partner-name" class="text-xs font-black text-slate-900">エジソン型（操作・実践）</span>
+              </div>
+              <p id="res-partner-reason" class="text-[11px] text-slate-600 leading-snug font-medium mt-0.5">
+                見通しを立てるキミと、手を動かして形にするエジソン型が組むと、段取りも操作もバッチリの最強ペアになるよ！
+              </p>
+            </div>
+          </div>
+
+          <!-- 4つのバランスバー（計画・操作・観察・探求） -->
+          <div class="bg-slate-50/90 rounded-2xl p-2.5 sm:p-3 border border-slate-200/60">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-black text-slate-700">実験スタイル 4つのバランス</span>
+              <span class="text-[10px] font-bold text-slate-400">4指標スコア</span>
+            </div>
+            <div id="res-balance-bars" class="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1.5">
+              <!-- JSで4本のバーを描画 -->
+            </div>
+          </div>
+
+          <!-- フッター（スクショ案内＆右下の控えめな識別コード） -->
+          <div class="pt-0.5 flex items-center justify-between gap-2">
+            <div class="text-[10px] sm:text-[11px] text-slate-400 font-medium leading-tight">
+              ※この画面をスクリーンショットして提出してください
+            </div>
+            <!-- 秘密の識別コード（生徒には目立たないデザイン） -->
+            <div class="px-2.5 py-0.5 rounded bg-slate-100 border border-slate-200/70 text-[10px] sm:text-[11px] font-mono-code font-semibold text-slate-400 tracking-wider select-all shrink-0" title="提出用ID">
+              <span id="res-secret-code">LAB-0000-0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- スクショ外のアシストボタン群（名前追記・もう一度診断） -->
+      <div class="flex items-center justify-end gap-2 px-1">
+        <button id="btn-open-name-modal" type="button" class="flex-1 sm:flex-none sm:px-5 py-2.5 px-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 shadow-xs transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+          <span>クラス・名前を修正</span>
+        </button>
+        <button id="btn-restart" type="button" class="py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-500 shadow-xs transition">
+          最初からやり直す
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 控えめなフッター（先生用解読ツール入口）                  -->
+  <!-- ========================================================= -->
+  <footer id="app-footer" class="w-full max-w-md mx-auto px-4 py-2.5 flex items-center justify-between text-[11px] text-slate-400 transition-all duration-300">
+    <span>Science Lab Style Diagnosis</span>
+    <button id="btn-teacher-link" type="button" class="hover:text-slate-600 transition underline decoration-dotted underline-offset-2">
+      Teacher's Tool
+    </button>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- モーダル1：クラス・番号・氏名の追記・修正用               -->
+  <!-- ========================================================= -->
+  <div id="modal-edit-student" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 animate-card-in">
+      <h3 class="text-base font-black text-slate-900 mb-1">クラス・番号・氏名の入力</h3>
+      <p class="text-xs text-slate-500 mb-4">結果カードに表示する名前を入力・修正できます。</p>
+      <div class="space-y-3 mb-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">クラス・出席番号</label>
+          <input id="modal-input-class" type="text" placeholder="例: 2年1組 15番" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">氏名</label>
+          <input id="modal-input-name" type="text" placeholder="例: 理科 太郎" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-modal-cancel" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 transition">
+          キャンセル
+        </button>
+        <button id="btn-modal-save" type="button" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shadow-sm transition">
+          反映する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- モーダル2：先生用・識別コード一括解読ツール（隠し機能）   -->
+  <!-- ========================================================= -->
+  <div id="modal-teacher-tool" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col p-5 sm:p-6 shadow-2xl border border-slate-200 animate-card-in">
+      <!-- モーダルヘッダー -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-slate-800 text-amber-400 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-black text-slate-900">先生用・識別コード一括解読ツール</h3>
+            <p class="text-[11px] text-slate-500">提出されたスクショの「LAB-XXXX-C」コードからタイプとQ1〜Q10の回答を復元します</p>
+          </div>
+        </div>
+        <button id="btn-close-teacher" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- スクロール可能な本体 -->
+      <div class="overflow-y-auto py-4 space-y-4 flex-grow pr-1">
+        <!-- 入力エリア -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="teacher-codes-textarea" class="text-xs font-extrabold text-slate-700">
+              識別コードを入力（改行・スペース・カンマ区切りで複数一括貼り付け可能）
+            </label>
+            <button id="btn-fill-current-code" type="button" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline">
+              現在の画面のコードをテスト入力
+            </button>
+          </div>
+          <textarea id="teacher-codes-textarea" rows="3" placeholder="例:&#10;LAB-8K2M-7&#10;LAB-4P9X-R" 
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-mono-code text-xs sm:text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="btn-batch-decode" type="button" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span>一括解読を実行</span>
+            </button>
+
+            <button id="btn-copy-tsv" type="button" class="hidden px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <span id="copy-tsv-btn-text">Excel/スプレッドシート用(TSV)コピー</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            ※生徒側で質問順がランダムにシャッフルされていても、解読時は常に<strong>基準順序 Q1〜Q10（1:まったく〜4:とても）</strong>に復元されます。
+          </p>
+        </div>
+
+        <!-- エラー通知エリア -->
+        <div id="teacher-error-box" class="hidden space-y-1.5"></div>
+
+        <!-- 解読結果テーブルエリア -->
+        <div id="teacher-table-wrapper" class="hidden overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead>
+              <tr class="bg-slate-800 text-white font-bold">
+                <th class="py-2.5 px-3">識別コード</th>
+                <th class="py-2.5 px-3">科学者タイプ</th>
+                <th class="py-2.5 px-2 text-center text-indigo-300">計画</th>
+                <th class="py-2.5 px-2 text-center text-emerald-300">操作</th>
+                <th class="py-2.5 px-2 text-center text-violet-300">観察</th>
+                <th class="py-2.5 px-2 text-center text-amber-300">探求</th>
+                <th class="py-2.5 px-2 text-center border-l border-slate-700">Q1</th>
+                <th class="py-2.5 px-2 text-center">Q2</th>
+                <th class="py-2.5 px-2 text-center">Q3</th>
+                <th class="py-2.5 px-2 text-center">Q4</th>
+                <th class="py-2.5 px-2 text-center">Q5</th>
+                <th class="py-2.5 px-2 text-center">Q6</th>
+                <th class="py-2.5 px-2 text-center">Q7</th>
+                <th class="py-2.5 px-2 text-center">Q8</th>
+                <th class="py-2.5 px-2 text-center">Q9</th>
+                <th class="py-2.5 px-2 text-center">Q10</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-table-body" class="divide-y divide-slate-200 bg-white">
+              <!-- JSで行を追加 -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 質問基準リファレンス（先生確認用） -->
+        <details class="bg-slate-50 rounded-2xl border border-slate-200 p-3 text-xs">
+          <summary class="font-bold text-slate-700 cursor-pointer select-none">
+            基準質問リスト（Q1〜Q10）の対応表を確認する
+          </summary>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+            <div><strong class="text-indigo-700">Q1 [計画]:</strong> 実験の手順や段取りを先に確認しておきたい</div>
+            <div><strong class="text-emerald-700">Q2 [操作]:</strong> 実験器具を自分の手で動かしたり組み立てたりするのが好きだ</div>
+            <div><strong class="text-violet-700">Q3 [観察]:</strong> 色や温度、数値のちょっとした変化にもよく気づく</div>
+            <div><strong class="text-amber-700">Q4 [探求]:</strong> 「なぜそうなるのか？」と理由や仕組みを考えるのが好きだ</div>
+            <div><strong class="text-indigo-700">Q5 [計画]:</strong> 班のメンバーに役割をふったり、時間配分を気にしたりする</div>
+            <div><strong class="text-emerald-700">Q6 [操作]:</strong> 細かい作業や、ていねいな操作には自信がある</div>
+            <div><strong class="text-violet-700">Q7 [観察]:</strong> 気づいたことや結果を、表やメモに分かりやすくまとめるのが得意だ</div>
+            <div><strong class="text-amber-700">Q8 [探求]:</strong> 予想と違う結果が出たとき、「別のやり方も試したい」とワクワクする</div>
+            <div><strong class="text-indigo-700">Q9 [計画・探求]:</strong> 実験の目的やゴールをはっきりさせてから取り組みたい</div>
+            <div><strong class="text-emerald-700">Q10 [操作・観察]:</strong> 危険がないか安全に気をつけながら、手際よく作業を進められる</div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JavaScript ロジック（完全単一ファイル・外部依存なし）     -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * ---------------------------------------------------------
+       * 1. 質問データ（基準順序 Q1〜Q10）
+       * ---------------------------------------------------------
+       * 各質問は 4つの指標 (plan: 計画, operate: 操作, observe: 観察, explore: 探求)
+       * に対する重みを持つ。
+       */
+      const BASE_QUESTIONS = [
+        {
+          id: 'Q1',
+          axisLabel: '計画',
+          text: '実験の手順や段取りを先に確認しておきたい',
+          weights: { plan: 1.0, operate: 0.0, observe: 0.0, explore: 0.0 }
+        },
+        {
+          id: 'Q2',
+          axisLabel: '操作',
+          text: '実験器具を自分の手で動かしたり組み立てたりするのが好きだ',
+          weights: { plan: 0.0, operate: 1.0, observe: 0.0, explore: 0.0 }
+        },
+        {
+          id: 'Q3',
+          axisLabel: '観察',
+          text: '色や温度、数値のちょっとした変化にもよく気づく',
+          weights: { plan: 0.0, operate: 0.0, observe: 1.0, explore: 0.0 }
+        },
+        {
+          id: 'Q4',
+          axisLabel: '探求',
+          text: '「なぜそうなるのか？」と理由や仕組みを考えるのが好きだ',
+          weights: { plan: 0.0, operate: 0.0, observe: 0.0, explore: 1.0 }
+        },
+        {
+          id: 'Q5',
+          axisLabel: '計画',
+          text: '班のメンバーに役割をふったり、時間配分を気にしたりする',
+          weights: { plan: 1.0, operate: 0.0, observe: 0.0, explore: 0.0 }
+        },
+        {
+          id: 'Q6',
+          axisLabel: '操作',
+          text: '細かい作業や、ていねいな操作には自信がある',
+          weights: { plan: 0.0, operate: 1.0, observe: 0.0, explore: 0.0 }
+        },
+        {
+          id: 'Q7',
+          axisLabel: '観察',
+          text: '気づいたことや結果を、表やメモに分かりやすくまとめるのが得意だ',
+          weights: { plan: 0.0, operate: 0.0, observe: 1.0, explore: 0.0 }
+        },
+        {
+          id: 'Q8',
+          axisLabel: '探求',
+          text: '予想と違う結果が出たとき、「別のやり方も試したい」とワクワクする',
+          weights: { plan: 0.0, operate: 0.0, observe: 0.0, explore: 1.0 }
+        },
+        {
+          id: 'Q9',
+          axisLabel: '計画・探求',
+          text: '実験の目的やゴールをはっきりさせてから取り組みたい',
+          weights: { plan: 0.6, operate: 0.0, observe: 0.0, explore: 0.4 }
+        },
+        {
+          id: 'Q10',
+          axisLabel: '操作・観察',
+          text: '危険がないか安全に気をつけながら、手際よく作業を進められる',
+          weights: { plan: 0.0, operate: 0.6, observe: 0.4, explore: 0.0 }
+        }
+      ];
+
+      /**
+       * 4件法の選択肢（score: 1〜4, bitVal: 0〜3）
+       */
+      const LIKERT_CHOICES = [
+        { score: 4, bitVal: 3, shortTop: 'とても', shortBottom: 'あてはまる', badgeBg: 'bg-indigo-600 text-white' },
+        { score: 3, bitVal: 2, shortTop: 'やや', shortBottom: 'あてはまる', badgeBg: 'bg-indigo-400 text-white' },
+        { score: 2, bitVal: 1, shortTop: 'あまり', shortBottom: 'あてはまらない', badgeBg: 'bg-slate-400 text-white' },
+        { score: 1, bitVal: 0, shortTop: 'まったく', shortBottom: 'あてはまらない', badgeBg: 'bg-slate-300 text-slate-700' }
+      ];
+
+      /**
+       * ---------------------------------------------------------
+       * 2. 5人の偉大な科学者タイプ定義（相性パートナー情報付き）
+       * ---------------------------------------------------------
+       */
+      const SCIENTIST_PROFILES = {
+        plan: {
+          key: 'plan',
+          name: 'ニュートン型',
+          roleBadge: '計画・司令塔タイプ',
+          catchcopy: '見通しを立てて実験を導くリーダー',
+          bannerGradient: 'from-indigo-600 to-blue-700',
+          dot1: 'bg-indigo-600',
+          dot2: 'bg-blue-500',
+          description: '実験の手順や目的を素早く整理し、「次に何をすべきか」を見通すのが得意なタイプ！班の進行や役割分担をスマートに整える頼れる司令塔です。',
+          strengths: [
+            '手順の確認と班の役割分担の提案',
+            '時間配分を意識したスムーズな進行',
+            '実験のゴールを見据えた段取り力'
+          ],
+          advice: '準備や進行を引っ張りつつ、仲間のちょっとした気づきや疑問にも耳を傾けると最強の班になるよ！',
+          partnerName: 'エジソン型（操作・実践）',
+          partnerReason: '計画を立てるキミと、実際に器具を動かして試すエジソン型が組むと、段取りも操作もバッチリの最強ペアになるよ！',
+          iconSvg: `<svg class="w-9 h-9 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="6.5" fill="currentColor" fill-opacity="0.14"/>
+            <path d="M12 6.5c0-2 1.5-3.5 3.5-3.5"/>
+            <path d="M9.5 5c1.2 0 2.5.8 2.5 1.8"/>
+            <ellipse cx="12" cy="13" rx="10" ry="3.2" transform="rotate(-20 12 13)" stroke-dasharray="2 2"/>
+          </svg>`
+        },
+        operate: {
+          key: 'operate',
+          name: 'エジソン型',
+          roleBadge: '操作・実践タイプ',
+          catchcopy: '手を動かして成功をつかむ職人',
+          bannerGradient: 'from-emerald-600 to-teal-700',
+          dot1: 'bg-emerald-600',
+          dot2: 'bg-teal-500',
+          description: '実験器具の操作や装置の組み立てなど、実際に手を動かして実験を形にするのが得意なタイプ！安全に気をつけながら工夫を重ねて成功へ導きます。',
+          strengths: [
+            '実験器具や薬品のていねいで正確な操作',
+            '装置の組み立てや手際のよい作業',
+            '安全ルールを守りながら試す実行力'
+          ],
+          advice: '手を動かす実行力は班の要！操作しながら気づいた手応えや変化を言葉にして仲間に共有しよう。',
+          partnerName: 'ダーウィン型（観察・記録）',
+          partnerReason: '実験を進めるキミの隣で、ダーウィン型が数値や変化を細かく記録してくれると、実験の精度がグッと高まるよ！',
+          iconSvg: `<svg class="w-9 h-9 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" fill="currentColor" fill-opacity="0.15"/>
+            <path d="M9 18h6"/>
+            <path d="M10 22h4"/>
+            <path d="M12 2v1"/>
+            <path d="M4.9 4.9l.7.7"/>
+            <path d="M19.1 4.9l-.7.7"/>
+          </svg>`
+        },
+        observe: {
+          key: 'observe',
+          name: 'ダーウィン型',
+          roleBadge: '観察・記録タイプ',
+          catchcopy: 'わずかな変化も見逃さない分析家',
+          bannerGradient: 'from-violet-600 to-purple-700',
+          dot1: 'bg-violet-600',
+          dot2: 'bg-purple-500',
+          description: '色の微妙な変化や数値の動きなど、小さな変化も見逃さずにじっくり観察・記録するタイプ！集めた正確なデータから法則を見つけ出す分析家です。',
+          strengths: [
+            '温度・時間・数値などの正確な測定と記録',
+            '「さっきと違う！」と気づく鋭い観察眼',
+            '結果を表やメモで分かりやすく整理する力'
+          ],
+          advice: 'キミの正確な記録が考察の説得力を決めるよ！記録係だけでなく気になる器具操作にもぜひ挑戦してみよう。',
+          partnerName: 'アインシュタイン型（探求・発想）',
+          partnerReason: 'キミが見つけた正確なデータや小さな変化をもとに、アインシュタイン型と一緒に「なぜ？」を考えると深い考察が生まれるよ！',
+          iconSvg: `<svg class="w-9 h-9 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10.5" cy="10.5" r="6.5" fill="currentColor" fill-opacity="0.14"/>
+            <line x1="20" y1="20" x2="15.2" y2="15.2"/>
+            <path d="M8 10.5h5"/>
+            <path d="M10.5 8v5"/>
+          </svg>`
+        },
+        explore: {
+          key: 'explore',
+          name: 'アインシュタイン型',
+          roleBadge: '探求・発想タイプ',
+          catchcopy: '「なぜ？」を突き詰めるアイデアマン',
+          bannerGradient: 'from-amber-500 to-orange-600',
+          dot1: 'bg-amber-500',
+          dot2: 'bg-orange-500',
+          description: '「なぜこんな結果になるんだろう？」「別のやり方ならどうなる？」と疑問を深掘りするのが得意なタイプ！予想外の結果から新しい発想を生み出します。',
+          strengths: [
+            '「なぜそうなるか？」を考える深い探究心',
+            '予想外の結果から新しい視点を見つける発想力',
+            '実験の意味を仲間と議論し考察を深める力'
+          ],
+          advice: 'その豊かな好奇心は科学の原動力！安全ルールをしっかり守りながら、湧いた疑問を班でシェアしよう。',
+          partnerName: 'ニュートン型（計画・司令塔）',
+          partnerReason: 'アイデア豊富なキミと、手順や時間を整理するニュートン型が組むと、面白い疑問を安全・確実に検証できるよ！',
+          iconSvg: `<svg class="w-9 h-9 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+            <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(30 12 12)"/>
+            <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-30 12 12)"/>
+            <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(90 12 12)"/>
+          </svg>`
+        },
+        balance: {
+          key: 'balance',
+          name: 'キュリー型',
+          roleBadge: '万能オールラウンダータイプ',
+          catchcopy: '計画・操作・観察・探求が整った頼れる存在',
+          bannerGradient: 'from-rose-500 to-pink-600',
+          dot1: 'bg-rose-500',
+          dot2: 'bg-pink-500',
+          description: '計画・操作・観察・探求のすべてがバランスよく整ったオールラウンダー！班のメンバーに合わせて足りない役割を自然にサポートできる頼もしい存在です。',
+          strengths: [
+            '状況に応じてどんな役割でもこなす柔軟性',
+            '準備から操作・観察・考察まで抜かりない総合力',
+            '班のメンバー同士をつなぎ協力体制を作る力'
+          ],
+          advice: 'どんな役割もこなせるからこそ、「今日はこれをやってみたい！」と思う役割に積極的に立候補してみよう！',
+          partnerName: 'すべての科学者タイプ（万能サポーター）',
+          partnerReason: 'どのタイプと組んでも足りない役割を自然に補えるため、班全体のチームワークを一気に引き上げる存在だよ！',
+          iconSvg: `<svg class="w-9 h-9 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"/>
+            <path d="M10 3v5.2l-4.8 4.8A2 2 0 0 0 4.6 14.4V18a2 2 0 0 0 2 2h10.8a2 2 0 0 0 2-2v-3.6a2 2 0 0 0-.6-1.4L14 8.2V3" fill="currentColor" fill-opacity="0.14"/>
+            <path d="M12 11.5l.8 1.7 1.7.8-1.7.8L12 16.5l-.8-1.7-1.7-.8 1.7-.8z" fill="currentColor"/>
+          </svg>`
+        }
+      };
+
+      /**
+       * ---------------------------------------------------------
+       * 3. 秘密の識別コード（20bit XORマスク + 32進数4桁 + チェックサム1桁）
+       * ---------------------------------------------------------
+       * 使用文字（32種類）: 0, 1, I, O を除外して読み間違いを防止
+       */
+      const ALPHABET_32 = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const XOR_MASK_20BIT = 0xA53C9;
+
+      /**
+       * 基準順序 Q1〜Q10 の回答配列（各要素 0..3）を `LAB-XXXX-C` にエンコード
+       */
+      function encodeCanonicalAnswers(canonicalBitAnswers) {
+        let packed20 = 0;
+        for (let i = 0; i < 10; i++) {
+          const bits = (canonicalBitAnswers[i] & 0x3);
+          packed20 = (packed20 << 2) | bits;
+        }
+        const masked20 = (packed20 ^ XOR_MASK_20BIT) & 0xFFFFF;
+
+        let body4 = '';
+        for (let shift = 15; shift >= 0; shift -= 5) {
+          const idx = (masked20 >> shift) & 0x1F;
+          body4 += ALPHABET_32[idx];
+        }
+
+        let checksum = 7;
+        for (let i = 0; i < 4; i++) {
+          checksum = (checksum * 31 + ALPHABET_32.indexOf(body4[i])) & 0x1F;
+        }
+        const checkChar = ALPHABET_32[checksum];
+
+        return `LAB-${body4}-${checkChar}`;
+      }
+
+      /**
+       * 識別コード文字列を検証し、基準順序 Q1〜Q10 のスコア配列（1〜4）にデコード
+       */
+      function decodeSecretCode(rawToken) {
+        let cleaned = rawToken.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (cleaned.startsWith('LAB')) {
+          cleaned = cleaned.slice(3);
+        }
+        if (cleaned.length !== 5) {
+          return { valid: false, error: '文字数エラー（5桁の英数字が必要です）' };
+        }
+
+        const body4 = cleaned.slice(0, 4);
+        const checkChar = cleaned[4];
+
+        let checksum = 7;
+        let masked20 = 0;
+        for (let i = 0; i < 4; i++) {
+          const idx = ALPHABET_32.indexOf(body4[i]);
+          if (idx === -1) {
+            return { valid: false, error: `無効な文字「${body4[i]}」が含まれています` };
+          }
+          checksum = (checksum * 31 + idx) & 0x1F;
+          masked20 = (masked20 << 5) | idx;
+        }
+
+        if (ALPHABET_32[checksum] !== checkChar) {
+          return { valid: false, error: 'チェックサム不一致（コードの読み間違いの可能性があります）' };
+        }
+
+        const packed20 = (masked20 ^ XOR_MASK_20BIT) & 0xFFFFF;
+        const canonicalBitAnswers = [];
+        const canonicalScores = [];
+        for (let i = 9; i >= 0; i--) {
+          const bits = (packed20 >> (i * 2)) & 0x3;
+          canonicalBitAnswers.push(bits);
+          canonicalScores.push(bits + 1); // 1〜4点
+        }
+
+        const result = evaluateCanonicalAnswers(canonicalBitAnswers);
+        return {
+          valid: true,
+          normalizedCode: `LAB-${body4}-${checkChar}`,
+          scores: canonicalScores,
+          evaluation: result
+        };
+      }
+
+      /**
+       * ---------------------------------------------------------
+       * 4. スコア算出＆科学者タイプ判定ロジック
+       * ---------------------------------------------------------
+       */
+      function evaluateCanonicalAnswers(canonicalBitAnswers) {
+        const raw = { plan: 0, operate: 0, observe: 0, explore: 0 };
+        const max = { plan: 0, operate: 0, observe: 0, explore: 0 };
+
+        canonicalBitAnswers.forEach((bits, qIdx) => {
+          const score = bits + 1; // 1〜4点
+          const w = BASE_QUESTIONS[qIdx].weights;
+
+          raw.plan += score * w.plan;
+          raw.operate += score * w.operate;
+          raw.observe += score * w.observe;
+          raw.explore += score * w.explore;
+
+          max.plan += 4 * w.plan;
+          max.operate += 4 * w.operate;
+          max.observe += 4 * w.observe;
+          max.explore += 4 * w.explore;
+        });
+
+        const pct = {
+          plan: Math.round((raw.plan / max.plan) * 100),
+          operate: Math.round((raw.operate / max.operate) * 100),
+          observe: Math.round((raw.observe / max.observe) * 100),
+          explore: Math.round((raw.explore / max.explore) * 100)
+        };
+
+        const values = [pct.plan, pct.operate, pct.observe, pct.explore];
+        const maxPct = Math.max(...values);
+        const minPct = Math.min(...values);
+        const diff = maxPct - minPct;
+
+        // 4指標の差が小さく（8%以内）、かつ一定水準以上（60%以上）なら「キュリー型」
+        let selectedKey = 'plan';
+        if (diff <= 8 && maxPct >= 60) {
+          selectedKey = 'balance';
+        } else {
+          const keys = ['plan', 'operate', 'observe', 'explore'];
+          let bestVal = -1;
+          keys.forEach((k, idx) => {
+            // 同率時の安定タイブレーク用微小値
+            const tieBreaker = (canonicalBitAnswers[idx] || 0) * 0.01;
+            if (pct[k] + tieBreaker > bestVal) {
+              bestVal = pct[k] + tieBreaker;
+              selectedKey = k;
+            }
+          });
+        }
+
+        return {
+          profile: SCIENTIST_PROFILES[selectedKey],
+          percentages: pct
+        };
+      }
+
+      /**
+       * ---------------------------------------------------------
+       * 5. アプリ状態管理 & 画面制御
+       * ---------------------------------------------------------
+       */
+      const appState = {
+        stepIndex: 0,
+        shuffledIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        canonicalBitAnswers: new Array(10).fill(null), // 基準順 Q1〜Q10 で保持
+        classAndNum: '',
+        studentName: '',
+        currentSecretCode: '',
+        decodedRows: []
+      };
+
+      // Fisher-Yatesシャッフル
+      function createShuffledOrder() {
+        const indices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = indices[i];
+          indices[i] = indices[j];
+          indices[j] = temp;
+        }
+        return indices;
+      }
+
+      const screenStart = document.getElementById('screen-start');
+      const screenQuiz = document.getElementById('screen-quiz');
+      const screenResult = document.getElementById('screen-result');
+      const appHeader = document.getElementById('app-header');
+      const appMain = document.getElementById('app-main');
+      const appFooter = document.getElementById('app-footer');
+      const headerStepBadge = document.getElementById('header-step-badge');
+      const headerStepNum = document.getElementById('header-step-num');
+
+      function switchScreen(target) {
+        screenStart.classList.add('hidden');
+        screenQuiz.classList.add('hidden');
+        screenResult.classList.add('hidden');
+        headerStepBadge.classList.add('hidden');
+        headerStepBadge.classList.remove('flex');
+
+        // 結果画面のみタブレット横画面向けに横幅をワイド化（max-w-4xl）
+        const containers = [appHeader, appMain, appFooter];
+        if (target === 'result') {
+          containers.forEach(function (el) {
+            el.classList.remove('max-w-md');
+            el.classList.add('max-w-4xl');
+          });
+        } else {
+          containers.forEach(function (el) {
+            el.classList.remove('max-w-4xl');
+            el.classList.add('max-w-md');
+          });
+        }
+
+        if (target === 'start') {
+          screenStart.classList.remove('hidden');
+        } else if (target === 'quiz') {
+          screenQuiz.classList.remove('hidden');
+          headerStepBadge.classList.remove('hidden');
+          headerStepBadge.classList.add('flex');
+        } else if (target === 'result') {
+          screenResult.classList.remove('hidden');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // 診断スタート
+      document.getElementById('btn-start-quiz').addEventListener('click', function () {
+        appState.classAndNum = document.getElementById('input-class-num').value.trim();
+        appState.studentName = document.getElementById('input-student-name').value.trim();
+        appState.stepIndex = 0;
+        appState.shuffledIndices = createShuffledOrder();
+        appState.canonicalBitAnswers = new Array(10).fill(null);
+
+        renderCurrentQuestion();
+        switchScreen('quiz');
+      });
+
+      // 質問レンダリング
+      function renderCurrentQuestion() {
+        const step = appState.stepIndex;
+        const canonicalIdx = appState.shuffledIndices[step];
+        const qItem = BASE_QUESTIONS[canonicalIdx];
+
+        headerStepNum.textContent = String(step + 1);
+        document.getElementById('quiz-progress-num').textContent = String(step + 1);
+        const pct = (step + 1) * 10;
+        document.getElementById('quiz-progress-pct').textContent = String(pct);
+        document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+        // アニメーション再発火
+        const cardBody = document.getElementById('quiz-card-body');
+        cardBody.classList.remove('animate-card-in');
+        void cardBody.offsetWidth;
+        cardBody.classList.add('animate-card-in');
+
+        document.getElementById('quiz-category-tag').textContent = `QUESTION ${step + 1}`;
+        document.getElementById('quiz-question-text').textContent = qItem.text;
+
+        const optionsContainer = document.getElementById('quiz-options-container');
+        optionsContainer.innerHTML = '';
+
+        const savedBits = appState.canonicalBitAnswers[canonicalIdx];
+
+        LIKERT_CHOICES.forEach(function (choice) {
+          const isSelected = savedBits === choice.bitVal;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `flex flex-col items-center justify-center text-center px-1.5 py-3.5 sm:py-4 rounded-2xl border-2 transition-all active:scale-95 ${
+            isSelected
+              ? 'border-indigo-600 bg-indigo-50/90 shadow-xs'
+              : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/30'
+          }`;
+
+          btn.innerHTML = `
+            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full text-xs sm:text-sm font-black flex items-center justify-center mb-1.5 transition-transform ${
+              isSelected ? 'bg-indigo-600 text-white ring-4 ring-indigo-200 scale-105' : choice.badgeBg
+            }">
+              ${choice.score}
+            </span>
+            <span class="block text-[11px] sm:text-xs font-black text-slate-800 leading-tight">${choice.shortTop}</span>
+            <span class="block text-[9px] sm:text-[10px] font-bold text-slate-500 leading-tight mt-0.5">${choice.shortBottom}</span>
+          `;
+
+          btn.addEventListener('click', function () {
+            appState.canonicalBitAnswers[canonicalIdx] = choice.bitVal;
+            if (appState.stepIndex < 9) {
+              appState.stepIndex++;
+              renderCurrentQuestion();
+            } else {
+              renderResultScreen();
+              switchScreen('result');
+            }
+          });
+
+          optionsContainer.appendChild(btn);
+        });
+
+        document.getElementById('btn-prev-question').disabled = (step === 0);
+      }
+
+      // 1つ戻るボタン
+      document.getElementById('btn-prev-question').addEventListener('click', function () {
+        if (appState.stepIndex > 0) {
+          appState.stepIndex--;
+          renderCurrentQuestion();
+        }
+      });
+
+      // 結果画面レンダリング
+      function renderResultScreen() {
+        const { profile, percentages } = evaluateCanonicalAnswers(appState.canonicalBitAnswers);
+        const secretCode = encodeCanonicalAnswers(appState.canonicalBitAnswers);
+        appState.currentSecretCode = secretCode;
+
+        const banner = document.getElementById('res-banner');
+        banner.className = `bg-gradient-to-br ${profile.bannerGradient} px-5 py-4 md:p-6 text-white relative overflow-hidden md:col-span-5 md:flex md:flex-col md:justify-between`;
+
+        updateStudentDisplay();
+
+        document.getElementById('res-icon-wrapper').innerHTML = profile.iconSvg;
+        document.getElementById('res-catchcopy').textContent = profile.catchcopy;
+        document.getElementById('res-type-name').textContent = profile.name;
+        document.getElementById('res-role-badge').textContent = profile.roleBadge;
+        document.getElementById('res-description').textContent = profile.description;
+
+        document.getElementById('res-dot-1').className = `w-2 h-2 rounded-full ${profile.dot1}`;
+        document.getElementById('res-dot-2').className = `w-2 h-2 rounded-full ${profile.dot2}`;
+
+        const strengthsList = document.getElementById('res-strengths-list');
+        strengthsList.innerHTML = profile.strengths.map(function (item) {
+          return `<li class="flex items-start gap-1.5">
+            <span class="text-indigo-500 font-black">✓</span>
+            <span>${item}</span>
+          </li>`;
+        }).join('');
+
+        document.getElementById('res-advice').textContent = profile.advice;
+        document.getElementById('res-partner-name').textContent = profile.partnerName;
+        document.getElementById('res-partner-reason').textContent = profile.partnerReason;
+
+        // 4指標バランスバー
+        const barSpecs = [
+          { key: 'plan', label: '計画', color: 'bg-indigo-600' },
+          { key: 'operate', label: '操作', color: 'bg-emerald-500' },
+          { key: 'observe', label: '観察', color: 'bg-violet-600' },
+          { key: 'explore', label: '探求', color: 'bg-amber-500' }
+        ];
+
+        const barsContainer = document.getElementById('res-balance-bars');
+        barsContainer.innerHTML = barSpecs.map(function (spec) {
+          const val = percentages[spec.key];
+          return `
+            <div>
+              <div class="flex justify-between items-center text-[11px] font-extrabold text-slate-700 mb-1">
+                <span>${spec.label}</span>
+                <span class="font-mono-code text-[10px] text-slate-500">${val}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                <div class="h-full ${spec.color} rounded-full transition-all duration-500" style="width: ${Math.max(val, 8)}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('res-secret-code').textContent = secretCode;
+      }
+
+      function updateStudentDisplay() {
+        const displayEl = document.getElementById('res-student-display');
+        const fullText = [appState.classAndNum, appState.studentName].filter(Boolean).join(' ');
+        displayEl.textContent = fullText || 'クラス・氏名未入力';
+      }
+
+      // 名前追記・修正モーダル
+      const modalEditStudent = document.getElementById('modal-edit-student');
+      document.getElementById('btn-open-name-modal').addEventListener('click', function () {
+        document.getElementById('modal-input-class').value = appState.classAndNum;
+        document.getElementById('modal-input-name').value = appState.studentName;
+        modalEditStudent.classList.remove('hidden');
+      });
+      document.getElementById('btn-modal-cancel').addEventListener('click', function () {
+        modalEditStudent.classList.add('hidden');
+      });
+      document.getElementById('btn-modal-save').addEventListener('click', function () {
+        appState.classAndNum = document.getElementById('modal-input-class').value.trim();
+        appState.studentName = document.getElementById('modal-input-name').value.trim();
+        document.getElementById('input-class-num').value = appState.classAndNum;
+        document.getElementById('input-student-name').value = appState.studentName;
+        updateStudentDisplay();
+        modalEditStudent.classList.add('hidden');
+      });
+
+      // 最初からやり直す
+      document.getElementById('btn-restart').addEventListener('click', function () {
+        switchScreen('start');
+      });
+
+      /**
+       * ---------------------------------------------------------
+       * 6. 先生用・識別コード一括解読モーダル制御
+       * ---------------------------------------------------------
+       */
+      const modalTeacherTool = document.getElementById('modal-teacher-tool');
+      const teacherTextarea = document.getElementById('teacher-codes-textarea');
+      const teacherErrorBox = document.getElementById('teacher-error-box');
+      const teacherTableWrapper = document.getElementById('teacher-table-wrapper');
+      const teacherTableBody = document.getElementById('teacher-table-body');
+      const btnCopyTsv = document.getElementById('btn-copy-tsv');
+
+      function openTeacherTool() {
+        modalTeacherTool.classList.remove('hidden');
+        if (!teacherTextarea.value.trim() && appState.currentSecretCode) {
+          teacherTextarea.value = appState.currentSecretCode;
+          executeBatchDecode();
+        }
+      }
+
+      function closeTeacherTool() {
+        modalTeacherTool.classList.add('hidden');
+      }
+
+      // 起動トリガー1: フッターの「Teacher's Tool」
+      document.getElementById('btn-teacher-link').addEventListener('click', openTeacherTool);
+
+      // 起動トリガー2: ヘッダーアイコンの5回連続タップ
+      let tapCounter = 0;
+      let tapResetTimer = null;
+      document.getElementById('header-logo-btn').addEventListener('click', function () {
+        tapCounter++;
+        clearTimeout(tapResetTimer);
+        if (tapCounter >= 5) {
+          tapCounter = 0;
+          openTeacherTool();
+        } else {
+          tapResetTimer = setTimeout(function () {
+            tapCounter = 0;
+          }, 1500);
+        }
+      });
+
+      // 起動トリガー3: URLパラメータ ?teacher=1
+      window.addEventListener('DOMContentLoaded', function () {
+        try {
+          const searchParams = new URLSearchParams(window.location.search);
+          if (searchParams.get('teacher') === '1') {
+            openTeacherTool();
+          }
+        } catch (e) {
+          // URLSearchParams非対応環境でもエラーを出さない
+        }
+      });
+
+      document.getElementById('btn-close-teacher').addEventListener('click', closeTeacherTool);
+
+      // 現在の画面のコードをテスト入力
+      document.getElementById('btn-fill-current-code').addEventListener('click', function () {
+        if (appState.currentSecretCode) {
+          teacherTextarea.value = appState.currentSecretCode;
+        } else {
+          // サンプルデータ（ニュートン型相当の回答）
+          teacherTextarea.value = encodeCanonicalAnswers([3, 1, 2, 1, 3, 1, 2, 1, 3, 2]);
+        }
+        executeBatchDecode();
+      });
+
+      // 一括解読実行
+      document.getElementById('btn-batch-decode').addEventListener('click', executeBatchDecode);
+
+      function executeBatchDecode() {
+        const rawInput = teacherTextarea.value.trim();
+        teacherErrorBox.innerHTML = '';
+        teacherErrorBox.classList.add('hidden');
+        teacherTableBody.innerHTML = '';
+        appState.decodedRows = [];
+
+        if (!rawInput) {
+          teacherErrorBox.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">識別コードを入力してください。</div>`;
+          teacherErrorBox.classList.remove('hidden');
+          teacherTableWrapper.classList.add('hidden');
+          btnCopyTsv.classList.add('hidden');
+          return;
+        }
+
+        const tokens = rawInput.split(/[\s,、;；]+/).filter(Boolean);
+        const errorMessages = [];
+
+        tokens.forEach(function (token) {
+          const decoded = decodeSecretCode(token);
+          if (!decoded.valid) {
+            errorMessages.push(`[${escapeHtml(token)}] ${decoded.error}`);
+            return;
+          }
+
+          const { normalizedCode, scores, evaluation } = decoded;
+          const { profile, percentages } = evaluation;
+
+          appState.decodedRows.push({
+            code: normalizedCode,
+            typeName: profile.name,
+            percentages: percentages,
+            scores: scores
+          });
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition-colors';
+
+          const scoreCellsHtml = scores.map(function (sc) {
+            const cellStyle = sc === 4
+              ? 'font-black text-indigo-700 bg-indigo-50/70'
+              : sc === 3
+                ? 'font-bold text-slate-700'
+                : 'text-slate-400';
+            return `<td class="py-2 px-2 text-center font-mono-code ${cellStyle}">${sc}</td>`;
+          }).join('');
+
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-mono-code font-bold text-slate-800">${normalizedCode}</td>
+            <td class="py-2 px-3 font-extrabold text-slate-900">${profile.name}</td>
+            <td class="py-2 px-2 text-center font-mono-code font-bold text-indigo-600">${percentages.plan}%</td>
+            <td class="py-2 px-2 text-center font-mono-code font-bold text-emerald-600">${percentages.operate}%</td>
+            <td class="py-2 px-2 text-center font-mono-code font-bold text-violet-600">${percentages.observe}%</td>
+            <td class="py-2 px-2 text-center font-mono-code font-bold text-amber-600">${percentages.explore}%</td>
+            ${scoreCellsHtml}
+          `;
+          teacherTableBody.appendChild(tr);
+        });
+
+        if (errorMessages.length > 0) {
+          teacherErrorBox.innerHTML = errorMessages.map(function (msg) {
+            return `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">${msg}</div>`;
+          }).join('');
+          teacherErrorBox.classList.remove('hidden');
+        }
+
+        if (appState.decodedRows.length > 0) {
+          teacherTableWrapper.classList.remove('hidden');
+          btnCopyTsv.classList.remove('hidden');
+        } else {
+          teacherTableWrapper.classList.add('hidden');
+          btnCopyTsv.classList.add('hidden');
+        }
+      }
+
+      // Excel / Googleスプレッドシート貼付用TSVコピー（iframe環境でも動作するexecCommand方式）
+      btnCopyTsv.addEventListener('click', function () {
+        if (appState.decodedRows.length === 0) return;
+
+        const headers = [
+          '識別コード', '科学者タイプ',
+          '計画(%)', '操作(%)', '観察(%)', '探求(%)',
+          'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9', 'Q10'
+        ].join('\t');
+
+        const lines = appState.decodedRows.map(function (row) {
+          return [
+            row.code,
+            row.typeName,
+            row.percentages.plan,
+            row.percentages.operate,
+            row.percentages.observe,
+            row.percentages.explore,
+            ...row.scores
+          ].join('\t');
+        });
+
+        const tsvContent = [headers, ...lines].join('\n');
+        const tempArea = document.createElement('textarea');
+        tempArea.value = tsvContent;
+        tempArea.style.position = 'fixed';
+        tempArea.style.left = '-9999px';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+
+        try {
+          document.execCommand('copy');
+          const labelEl = document.getElementById('copy-tsv-btn-text');
+          const orig = labelEl.textContent;
+          labelEl.textContent = 'コピー完了！そのままExcel等に貼付できます';
+          setTimeout(function () {
+            labelEl.textContent = orig;
+          }, 2500);
+        } catch (err) {
+          // コピー失敗時は何もしない
+        }
+        document.body.removeChild(tempArea);
+      });
+
+      function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
